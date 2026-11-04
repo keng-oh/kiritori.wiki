@@ -22,3 +22,7 @@
 ### goose は既定でロックを掛けない
 goose v3 の `Provider` は、`WithSessionLocker` を指定しないとロックせずに migration を適用する。DB を使うテストが複数のパッケージに増えると、`go test ./...` はパッケージを並列に実行するので、同じ DB に同時に migration を適用して競合しうる。対応するまでは、DB テストを 1 パッケージに保つか、`go test -p 1` で実行する。
 出典: https://github.com/keng-oh/kiritori/issues/40
+
+### `gofmt -l .` は `.` で始まるディレクトリも走査する
+`go vet ./...` / `go test ./...` は `.` や `_` で始まるディレクトリを無視するが、`gofmt` は無視しない。メインのチェックアウトで `gofmt -l .` を実行すると `.claude/worktrees/*` 配下(別ブランチの作業ツリー)まで検査される。gofmt の対象は `git ls-files '*.go'` などで明示的に絞る。
+出典: https://github.com/keng-oh/kiritori/issues/42
