@@ -15,9 +15,9 @@ YouTube 動画の好きな場面を時間指定で切り取り、リンク一つ
 
 ## テーマ(順序つき)
 
-1. [アカウントとクリップ管理](https://github.com/keng-oh/kiritori/issues/31) — Google ログインを土台に、自分のクリップを編集・削除・一覧できるようにする
-2. [品質と本番基盤](https://github.com/keng-oh/kiritori/issues/32) — CI・E2E・アクセシビリティ、本番デプロイ・バックアップ・監視
-3. [発見(一覧・ランキング・検索)](https://github.com/keng-oh/kiritori/issues/33) — 再生カウント、トップページのランキング、検索、元動画ごとの一覧、SEO
+1. [アカウントとクリップ管理](https://github.com/keng-oh/kiritori/issues/31) — Google ログインを土台に、表示名・退会を含めて自分のクリップを管理できるようにする
+2. [品質と本番基盤](https://github.com/keng-oh/kiritori/issues/32) — CI・ブラウザでの動作確認・アクセシビリティ、コンテナでの本番デプロイ・バックアップ・監視
+3. [発見(一覧・ランキング・検索)](https://github.com/keng-oh/kiritori/issues/33) — 共有ボタン、再生カウント、トップページのランキング、検索、元動画ごとの一覧、SEO
 4. [不正利用対策とセキュリティ](https://github.com/keng-oh/kiritori/issues/34) — レート制限、Turnstile、セキュリティヘッダ
 5. [運用とモデレーション](https://github.com/keng-oh/kiritori/issues/35) — 掃除ジョブ、通報・管理者機能、規約、元動画が使えなくなったときの扱い、ログ・エラーページ
 
@@ -30,15 +30,18 @@ YouTube 動画の好きな場面を時間指定で切り取り、リンク一つ
 - 動画の保存・ダウンロード・再エンコード(再生は公式埋め込みのみ)
 - 60 秒を超えるクリップ、小数秒の指定(最長 60 秒、整数秒に固定)
 - Google 以外のログイン
+- 匿名クリップをログイン後に自分のものとして引き継ぐこと(匿名は使い捨ての共有と割り切る)
 
 ## 技術方針・制約
 
 - Go(標準ライブラリ中心)+ PostgreSQL
 - Redis などの追加ミドルウェアは導入しない。計測してボトルネックが出てから検討する
 - 画面は SSR(`html/template`)+ 少量の JS
-- 本番は単一バイナリ + systemd。起動時に migration を自動適用する
+- 本番はコンテナで動かす(アプリのイメージ + PostgreSQL を compose で管理)。クラウドへ移りやすくするため。DB の接続先は環境変数だけで切り替えられるようにしておく
+- 起動時に migration を自動適用する
 - 動画ソースは `clips.platform` / `source_id` で抽象化する(Twitch Clip 対応に備える)
 
 ## 改訂履歴
 
 - 2026-11-04: 初版を作成(issue-roadmap で、ビジョン・フェーズ・6 テーマ・やらないこと・技術方針を決定)
+- 2026-11-04: 本番をコンテナ運用に変更、「やらないこと」に匿名クリップの引き継ぎを追加、テーマ1・2・3の説明を更新(issue-plan での ISSUE 見直し)
